@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en-AU" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rank the powers of Asia</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Newsreader"', 'Georgia', 'Cambria', '"Times New Roman"', 'serif'],
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Load Google Fonts: Inter & Newsreader -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+  <style>
+    /* Custom drag & list styling */
+    .drag-item {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .drag-item:active {
+      cursor: grabbing;
+    }
+    li.dragging {
+      opacity: 0.96;
+      transform: scale(1.015);
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+      border-color: #1e40af !important;
+      z-index: 50;
+      position: relative;
+    }
+    .dark li.dragging {
+      border-color: #60a5fa !important;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Ordered list automatic numbering via CSS counter */
+    #rank {
+      counter-reset: rank-counter;
+    }
+    #rank li.power-item {
+      counter-increment: rank-counter;
+    }
+    #rank li.power-item .rank-badge::before {
+      content: counter(rank-counter);
+    }
+
+    /* Top 3 rank badge highlights */
+    #rank li.power-item:nth-child(1) .rank-badge {
+      background-color: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    .dark #rank li.power-item:nth-child(1) .rank-badge {
+      background-color: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    #rank li.power-item:nth-child(2) .rank-badge {
+      background-color: #e2e8f0;
+      color: #1e293b;
+      border-color: #cbd5e1;
+    }
+    .dark #rank li.power-item:nth-child(2) .rank-badge {
+      background-color: rgba(148, 163, 184, 0.2);
+      color: #e2e8f0;
+      border-color: rgba(148, 163, 184, 0.4);
+    }
+    #rank li.power-item:nth-child(3) .rank-badge {
+      background-color: #ffedd5;
+      color: #9a3412;
+      border-color: #fdba74;
+    }
+    .dark #rank li.power-item:nth-child(3) .rank-badge {
+      background-color: rgba(249, 115, 22, 0.2);
+      color: #fdba74;
+      border-color: rgba(249, 115, 22, 0.4);
+    }
+
+    /* Contextual visibility of buttons inside pool vs rank */
+    #pool .btn-up,
+    #pool .btn-down,
+    #pool .btn-back,
+    #pool .rank-badge {
+      display: none;
+    }
+    #rank .btn-add {
+      display: none;
+    }
+
+    /* Subtle scrollbar styling for scrollable lists */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(100, 116, 139, 0.6);
+    }
+
+    /* Lightweight print stylesheet for tutorial handouts */
+    @media print {
+      header nav,
+      #themeToggle,
+      #mmToolbar,
+      #copyToast,
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .mm-question-card {
+        break-inside: avoid;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] dark:bg-[#0b1120] text-[#0f172a] dark:text-[#f1f5f9] font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Top Editorial Header -->
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a]/90 backdrop-blur-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-5">
+      <div class="flex items-start justify-between gap-4">
+        <div class="space-y-2.5">
+          <!-- Eyebrow Badge -->
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-brand-50 text-brand-800 border border-brand-100 dark:bg-brand-900/30 dark:text-blue-300 dark:border-blue-800/50">
+            <span class="w-1.5 h-1.5 rounded-full bg-brand-600 dark:bg-blue-400"></span>
+            Interactive Exercise &bull; Asia Power Index 2026
+          </div>
+          <!-- Title -->
+          <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+            Rank the powers of Asia
+          </h1>
+          <p class="text-slate-600 dark:text-slate-400 text-base sm:text-lg max-w-2xl leading-relaxed">
+            Which states and territories are the most powerful in Asia? Rank all 27, then compare your judgement with the Lowy Institute’s.
+          </p>
+        </div>
+
+        <!-- Theme Toggle Button -->
+        <button id="themeToggle" type="button" aria-label="Toggle dark mode" title="Toggle light/dark theme"
+          class="shrink-0 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-brand-600">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="iconSun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="iconMoon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Segmented Tab Navigation -->
+      <nav class="mt-6 flex flex-wrap items-center gap-2" aria-label="Exercise steps">
+        <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80">
+          <button id="t1" type="button" aria-pressed="true"
+            class="px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-brand-600">
+            1. Your ranking
+          </button>
+          <button id="t2" type="button" aria-pressed="false" disabled title="Rank all 27 states and territories to unlock comparison"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-brand-600 disabled:opacity-50 disabled:cursor-not-allowed">
+            <svg id="lockIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            2. Compare with Lowy
+          </button>
+          <button id="t3" type="button" aria-pressed="false"
+            class="px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-brand-600">
+            3. Australia &amp; Asia
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- STEP 1: YOUR RANKING -->
+    <section id="s1" class="space-y-6">
+
+      <!-- Reflection & Guidance Collapsible Card -->
+      <div class="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#1e293b] shadow-sm overflow-hidden">
+        <button id="guidanceToggle" type="button" aria-expanded="true"
+          class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-600">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-brand-50 dark:bg-blue-900/40 text-brand-700 dark:text-blue-300">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </span>
+            <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">Reflection &amp; Guidance</span>
+            <span class="hidden sm:inline text-xs text-slate-500 dark:text-slate-400">&mdash; How to approach your ranking</span>
+          </div>
+          <svg id="guidanceChevron" class="w-4 h-4 text-slate-500 dark:text-slate-400 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+        <div id="guidanceBody" class="px-5 pb-4 pt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed space-y-2 border-t border-slate-100 dark:border-slate-700/60">
+          <p>
+            Drag each name into your ranking, from most powerful (1) to least (27). You can also use the buttons. Before you start, decide what you mean by “power”.
+          </p>
+          <p>
+            Think deeply as you rank. For each state or territory, justify its position relative to those immediately above and below it: what makes it more powerful than one and less powerful than the other? Which aspects of state power influenced your decisions, such as military strength, economic weight, resilience, future potential, alliances and defence ties, trade and investment, diplomacy or cultural appeal? Which mattered most to you, and why? Jot down your reasons so you can test them against Lowy’s ranking.
+          </p>
+        </div>
+      </div>
+
+      <!-- Sticky Progress & Action Bar -->
+      <div class="sticky top-2 z-30 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-[#1e293b]/95 backdrop-blur-md shadow-sm px-4 sm:px-5 py-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between mb-1.5">
+              <p role="status" id="count" class="text-sm font-semibold text-slate-800 dark:text-slate-100">0 of 27 ranked</p>
+              <span id="percentText" class="text-xs font-medium text-slate-500 dark:text-slate-400">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+              <div id="progressBar" class="h-full bg-brand-700 dark:bg-blue-500 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="resetBtn" type="button" disabled
+              class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus:outline-none focus:ring-2 focus:ring-brand-600">
+              Reset ranking
+            </button>
+            <button id="compareCta" type="button" disabled
+              class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-brand-800 dark:bg-blue-600 text-white hover:bg-brand-900 dark:hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-600">
+              Compare with Lowy &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Drag & Drop Workspace -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+
+        <!-- Left Column: Not Yet Ranked Pool -->
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1e293b] shadow-sm overflow-hidden">
+          <div class="px-4 py-3.5 border-b border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Not yet ranked</h2>
+              <span id="poolCount" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">27</span>
+            </div>
+            <!-- Live Search / Filter -->
+            <div class="relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <input id="searchInput" type="search" placeholder="Filter states or territories..." aria-label="Filter unranked states or territories"
+                class="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-transparent transition-shadow">
+            </div>
+          </div>
+
+          <ul id="pool" class="p-3 min-h-[16rem] space-y-2 list-none" aria-label="Unranked states and territories"></ul>
+          <div id="poolEmptyMsg" class="hidden px-4 pb-6 pt-2 text-center text-sm text-slate-500 dark:text-slate-400">
+            All states and territories have been added to your ranking.
+          </div>
+          <div id="searchEmptyMsg" class="hidden px-4 pb-6 pt-2 text-center text-sm text-slate-500 dark:text-slate-400">
+            No matching states or territories found.
+          </div>
+        </div>
+
+        <!-- Right Column: Your Ranking Ordered List -->
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1e293b] shadow-sm overflow-hidden">
+          <div class="px-4 py-3.5 border-b border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Your ranking</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">1 (Most powerful) &rarr; 27 (Least powerful)</p>
+            </div>
+            <span id="rankCount" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-brand-100 dark:bg-blue-900/40 text-brand-800 dark:text-blue-300">0</span>
+          </div>
+
+          <div class="relative p-3 min-h-[16rem]">
+            <!-- Empty state placeholder -->
+            <div id="rankEmptyMsg" class="pointer-events-none flex flex-col items-center justify-center text-center py-14 px-4 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg">
+              <svg class="w-8 h-8 text-slate-300 dark:text-slate-600 mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/>
+              </svg>
+              <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Drag states here or click Add to begin your ranking</p>
+              <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">You can reorder items at any time</p>
+            </div>
+            <ol id="rank" class="space-y-2 list-none" aria-label="Your ranked list from most to least powerful"></ol>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- STEP 2: COMPARE WITH LOWY -->
+    <section id="s2" hidden class="space-y-6"></section>
+
+    <!-- STEP 3: AUSTRALIA & ASIA MIND MAP EXPLORER -->
+    <section id="s3" hidden class="space-y-6"></section>
+
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 py-5 px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500 dark:text-slate-400">
+    Source: <a href="https://power.lowyinstitute.org/" target="_blank" rel="noopener noreferrer" class="underline hover:text-brand-700 dark:hover:text-blue-400 transition-colors">Lowy Institute, Asia Power Index 2026</a> (<a href="https://power.lowyinstitute.org/countries/australia/" target="_blank" rel="noopener noreferrer" class="underline hover:text-brand-700 dark:hover:text-blue-400 transition-colors">Australia profile</a> &bull; <a href="https://power.lowyinstitute.org/power-yield/" target="_blank" rel="noopener noreferrer" class="underline hover:text-brand-700 dark:hover:text-blue-400 transition-colors">Power Yield</a> &bull; <a href="https://power.lowyinstitute.org/methodology/" target="_blank" rel="noopener noreferrer" class="underline hover:text-brand-700 dark:hover:text-blue-400 transition-colors">Methodology</a> &bull; <a href="https://power.lowyinstitute.org/downloads/lowy-institute-2026-asia-power-index-key-findings-report.pdf" target="_blank" rel="noopener noreferrer" class="underline hover:text-brand-700 dark:hover:text-blue-400 transition-colors">2026 Key Findings Report PDF</a>), comprehensive power. This app is not affiliated with the Lowy Institute. Nothing you enter is saved or sent.
+  </footer>
+
+  <!-- Subtle Copy Toast -->
+  <div id="copyToast" role="status" aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg transition-opacity duration-200">
+    <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span>Copied!</span>
+  </div>
+
+  <!-- Inline Reset Confirmation Modal (No native confirm()) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="w-full max-w-sm rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 shadow-xl p-6 space-y-4">
+      <h3 id="resetModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Reset your ranking?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300">
+        This will move all ranked states and territories back to the unranked list in alphabetical order.
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="cancelResetBtn" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          Cancel
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition-colors">
+          Yes, reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Lowy Institute Asia Power Index 2026, comprehensive power, in rank order (1 to 27)
+    const L = [
+      'United States', 'China', 'India', 'Japan', 'Russia', 'Australia',
+      'South Korea', 'Singapore', 'Indonesia', 'Malaysia', 'Thailand',
+      'Vietnam', 'New Zealand', 'Taiwan', 'Philippines', 'Pakistan',
+      'North Korea', 'Brunei', 'Cambodia', 'Bangladesh', 'Sri Lanka',
+      'Myanmar', 'Laos', 'Mongolia', 'Papua New Guinea', 'Nepal', 'Timor-Leste'
+    ];
+
+    const $ = id => document.getElementById(id);
+    const pool = $('pool');
+    const rank = $('rank');
+    const searchInput = $('searchInput');
+    let drag = null;
+
+    // ---------------------------------------------------------
+    // Step 3: Australia & Asia Two-Level Critical Interrogation Explorer
+    // ---------------------------------------------------------
+    const IR_THEORIES = [
+      {
+        name: 'Classical realism',
+        focus: 'Human nature, leadership prudence, national interest, and political will.',
+        badge: 'bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-600'
+      },
+      {
+        name: 'Neorealism',
+        focus: 'Anarchy, structural distribution of capabilities, balancing, and relative gains.',
+        badge: 'bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-200 dark:border-indigo-800/60'
+      },
+      {
+        name: 'Liberal internationalism',
+        focus: 'Rules-based order, multilateral institutions, norms, and interdependence.',
+        badge: 'bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800/60'
+      },
+      {
+        name: 'Neoliberalism',
+        focus: 'Institutional incentives, transaction costs, reciprocity, and curbing defection.',
+        badge: 'bg-cyan-50 text-cyan-800 border-cyan-200 dark:bg-cyan-950/60 dark:text-cyan-200 dark:border-cyan-800/60'
+      },
+      {
+        name: 'Constructivism',
+        focus: 'Shared identities, perceptions, strategic culture, and social meaning.',
+        badge: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800/60'
+      },
+      {
+        name: 'Post-structuralism',
+        focus: 'Discourse, binary categories, knowledge/power, and what metrics render invisible.',
+        badge: 'bg-violet-50 text-violet-800 border-violet-200 dark:bg-violet-950/60 dark:text-violet-200 dark:border-violet-800/60'
+      },
+      {
+        name: 'Post-colonialism',
+        focus: 'Imperial legacies, Western-centric hierarchies, agency, and silenced voices.',
+        badge: 'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800/60'
+      },
+      {
+        name: 'Marxist IR theory',
+        focus: 'Capital accumulation, class interests, corporate power, and uneven development.',
+        badge: 'bg-orange-50 text-orange-900 border-orange-200 dark:bg-orange-950/60 dark:text-orange-200 dark:border-orange-800/60'
+      },
+      {
+        name: 'Feminist IR theory',
+        focus: 'Gendered power, care labour, everyday security, and marginalised bodies.',
+        badge: 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-800/60'
+      },
+      {
+        name: 'Environmental security',
+        focus: 'Ecological limits, climate shocks, resource depletion, and planetary survival.',
+        badge: 'bg-green-50 text-green-900 border-green-200 dark:bg-green-950/60 dark:text-green-200 dark:border-green-800/60'
+      }
+    ];
+
+    const AU_MEASURES = [
+      {
+        id: 'economic-capability',
+        num: 1,
+        title: 'Economic capability',
+        weight: '17.5%',
+        url: 'https://power.lowyinstitute.org/data/economic-capability/',
+        rank: '9th',
+        rankDelta: '—',
+        score: 11.8,
+        scoreStr: '11.8',
+        change: '−0.6',
+        vsMedian: '+5.9',
+        indicators: 'GDP (PPP), international leverage (corporate giants, currency, official reserves, sovereign wealth funds), technology (high-tech exports, R&D, supercomputers, satellites, renewables), and global connectivity.',
+        summary: 'Australia ranks 9th in Economic capability (11.8, down 0.6), underscoring how a relatively small, resource-exporting economy faces scale limits compared with Asia’s largest industrial and technological powers.',
+        questions: [
+          'As Australia’s economic weight slips relative to larger Asian states, how might its leaders’ domestic ambitions and political will—rather than raw GDP figures alone—shape whether Canberra can convert a smaller industrial base into credible regional standing?',
+          'Given Australia’s 9th-place GDP and technological scale alongside giants like China, the United States, and India, how does the distribution of economic capability across Asia structurally constrain Australia’s capacity to act autonomously under international anarchy?',
+          'Rather than trying to match Asia’s largest economies in sheer size, how effectively can Australia offset its modest economic capability by anchoring open, rules-based markets, cross-border innovation partnerships, and multilateral economic institutions?',
+          'With Australia’s score declining by 0.6 in a region of intense commercial competition, what institutional arrangements, regulatory standards, and investment incentives could reduce transaction costs and keep Asian partners motivated to cooperate with a medium-sized economy?',
+          'How do prevailing perceptions of Australia—as a “lucky” raw-materials exporter rather than an advanced technological hub—shape the economic status Asian capitals assign it beyond what a score of 11.8 captures?',
+          'What political work is done by ranking national economies on indicators like corporate giants, supercomputers, and global reserve currencies—and which alternative ways of valuing economic vitality inside Australia and Asia does that hierarchy render invisible?',
+          'To what extent does Australia’s pattern of exporting commodities while trailing major Asian powers in high-tech manufacturing echo older imperial-era divisions of labour across the Asia-Pacific?',
+          'Whose class interests inside Australia and across Asia are served by measuring “economic capability” through multinational corporate scale, productivity, and capital flows—and how does that framing obscure labour exploitation and uneven wealth distribution?',
+          'How would our assessment of Australia’s 9th-place economic capability change if unpaid care work, gendered labour segregation, and household economic security—rather than headline GDP and R&D counts—were placed at the centre of the comparison?',
+          'Since Australia’s economic capability still relies heavily on fossil-fuel and resource extraction, does a ranking system that treats GDP size as strength overlook the ecological depletion and climate instability undermining long-term prosperity across Asia?'
+        ]
+      },
+      {
+        id: 'military-capability',
+        num: 2,
+        title: 'Military capability',
+        weight: '17.5%',
+        url: 'https://power.lowyinstitute.org/data/military-capability/',
+        rank: '9th',
+        rankDelta: '−1',
+        score: 25.7,
+        scoreStr: '25.7',
+        change: 'Unchanged',
+        vsMedian: '+10.9',
+        indicators: 'Defence spending, armed forces, weapons and platforms (land, maritime, air), signature capabilities (missiles, intelligence, cyber, long-range projection), and Asian military posture.',
+        summary: 'Australia ranks 9th in Military capability (25.7, falling one place), reflecting modest standalone force size and firepower despite advanced platforms, training, and cyber-intelligence capabilities relative to the regional median.',
+        questions: [
+          'As Australia drops one spot to 9th in standalone military capability, how should policymakers weigh prudence, restraint, and realistic assessments of national interest against the temptation to chase prestige through costly force expansion?',
+          'In a region where the top powers deploy vastly greater firepower and defence budgets, does Australia’s 9th-place military capability leave it structurally forced into external balancing rather than self-reliant defence?',
+          'How might Australia’s relatively modest force posture actually reassure Southeast Asian neighbours and strengthen regional confidence-building norms, rather than fuelling a destabilising arms race?',
+          'With Australia’s score unchanged as peers upgrade rapidly, how do transparency regimes, arms-control agreements, and joint maritime surveillance mechanisms help Australia manage security dilemmas where unilateral military buildup falls short?',
+          'What shared strategic narratives, historical memories, and understandings of deterrence make Australia’s 25.7 military score appear reassuring to some Asian governments yet provocative or subordinate to others?',
+          'How does counting vertical-launch missile cells, fighters, and cyber capabilities turn human vulnerability into a technical spreadsheet—and what kinds of regional “threats” are actively produced by the very language of military capability?',
+          'When Australia builds long-range maritime and strike capabilities to project force into Asia, how might states with histories of foreign intervention interpret Canberra’s posture differently from how it is framed in Australian defence white papers?',
+          'Which corporate manufacturers, defence contractors, and global capital networks profit from Australia’s efforts to keep pace in high-tech weapons platforms—and whose public budgets and social priorities pay the opportunity cost?',
+          'What biases are embedded in ranking military capability around kinetic firepower and combat hardware while overlooking military culture, gender-based insecurity, and the disproportionate impacts of militarisation on civilians across Asia?',
+          'How does the carbon intensity, resource footprint, and environmental degradation tied to modern military procurement complicate Australia’s claim that a stronger defence force delivers lasting security in a warming Asia-Pacific?'
+        ]
+      },
+      {
+        id: 'resilience',
+        num: 3,
+        title: 'Resilience',
+        weight: '10%',
+        url: 'https://power.lowyinstitute.org/data/resilience/',
+        rank: '5th',
+        rankDelta: '—',
+        score: 42.6,
+        scoreStr: '42.6',
+        change: 'Unchanged',
+        vsMedian: '+13.5',
+        indicators: 'Internal stability (governance, political stability, climate resilience), resource security (energy, fuel, rare earths), geoeconomic security (export/market diversity), geopolitical security (landmass, population), and nuclear deterrence.',
+        summary: 'Australia ranks 5th in Resilience (42.6, unchanged)—one of its strongest material scores—boosted by institutional stability, landmass, and energy/resource endowments, despite lacking nuclear weapons and facing trade-concentration risks.',
+        questions: [
+          'Even with high marks for institutional stability and geography, can Australia’s political leadership sustain coherent national resolve and strategic patience when sudden regional shocks—such as disrupted Middle East energy routes—test domestic tolerance for sacrifice?',
+          'Because Australia lacks an independent nuclear deterrent and sits beside states with massive demographic weight, how firmly does its 5th-place resilience depend on the protective geography of its continent and the structural stability of great-power deterrence in Asia?',
+          'To what extent does Australia’s high resilience stem not from insular self-sufficiency, but from strong democratic governance, the rule of law, and stable regional frameworks that absorb economic and supply-chain shocks collectively?',
+          'Given Australia’s exposure to concentrated export markets and primary trade-partner dependency, what multilateral trade rules and diversified supply-chain agreements most effectively deter economic coercion without severing profitable Asian ties?',
+          'How do narratives of Australia as a “stable, lucky, island continent” cultivate confidence among regional partners—and could those same self-images blind policymakers to social fragmentation or shifting regional views of Australian reliability?',
+          'By treating “resilience” as a measurable state score combining nuclear weapons, infant mortality, and fuel balances, what political tensions get flattened into an apparently neutral management metric—and who gets labelled “fragile” by contrast?',
+          'How does celebrating Australia’s resource abundance and low internal conflict overlook the dispossession of First Nations peoples and the historical extraction practices on which continental “stability” was built?',
+          'When governments invoke “geoeconomic security” and resilience after fuel or fertiliser shocks, are they shielding entire populations equally—or primarily insulating elite export revenues and corporate supply chains from crisis?',
+          'How might Australia’s 5th-place resilience look different if national security were measured through everyday household resilience—housing affordability, community support networks, and gendered crisis burdens—rather than state-level stockpiles and deterrence?',
+          'Despite sitting 5th in resilience overall, how vulnerable are Australia’s food, energy, coastal infrastructure, and regional neighbours to accelerating extreme weather, sea-level rise, and ecological tipping points that overwhelm traditional buffers?'
+        ]
+      },
+      {
+        id: 'future-resources',
+        num: 4,
+        title: 'Future resources',
+        weight: '10%',
+        url: 'https://power.lowyinstitute.org/data/future-resources/',
+        rank: '9th',
+        rankDelta: '—',
+        score: 9.9,
+        scoreStr: '9.9',
+        change: 'Unchanged',
+        vsMedian: '+3.4',
+        indicators: 'Projected economic, defence, and broad resources in 2035, plus working-age population and climate-adjusted labour dividend forecasts for 2050.',
+        summary: 'Australia ranks 9th in Future resources (9.9, unchanged)—its lowest score and weakest measure overall—signalling slower projected economic, defence, and demographic expansion by 2035–2050 relative to faster-growing Asian powers.',
+        questions: [
+          'As Australia’s projected share of regional resources narrows out to 2035 and 2050, how important will diplomatic wisdom, foresight, and disciplined statecraft be in compensating for shrinking relative material weight?',
+          'How might expectations of a shifting future balance of power—including rising projected capacity in states like India and sustained scale in China and the US—already be reshaping how Asian governments calculate Australia’s strategic relevance today?',
+          'If Australia’s long-term material trajectory lags larger Asian economies, why might investing now in regional institutions, education exchanges, and cooperative governance frameworks matter more than trying to reverse demographic scale limits?',
+          'What structural incentives, skills-mobility agreements, and regional digital-trade standards could allow Australia to capture outsized gains in Asia’s future growth even with a much smaller projected working-age population in 2050?',
+          'Forecasts for 2035 and 2050 are not destiny—how do projections of Australia’s “relative decline” act as self-fulfilling or motivating scripts that reshape Australian identity and Asian expectations of Canberra’s regional role?',
+          'How do econometric forecasts and “labour dividend” models turn uncertain futures into authoritative geopolitical truths—and what political choices in Canberra and across Asia get closed off when demographic size is treated as fate?',
+          'Why do demographic and growth projections routinely frame Asia’s rising populations in terms of strategic competition for Western-aligned powers, rather than acknowledging historical inequities in global development and living standards?',
+          'Who stands to accumulate wealth from Australia’s projected 2035 resource and defence forecasts—and how do global debt regimes, migration controls, and capital flight constrain genuinely shared development across Asia’s future workforce?',
+          'What happens when “demographic resources” and “working-age population” are treated purely as inputs to national power, rendering invisible the reproductive labour, elder care, and family policies that actually sustain future societies?',
+          'Because Lowy explicitly adjusts 2050 labour dividends for climate impacts, how profoundly could worsening heat stress, water scarcity, and ecosystem collapse rewrite every 2035–2050 power forecast for Australia and its Asian neighbours?'
+        ]
+      },
+      {
+        id: 'economic-relationships',
+        num: 5,
+        title: 'Economic relationships',
+        weight: '15%',
+        url: 'https://power.lowyinstitute.org/data/economic-relationships/',
+        rank: '6th',
+        rankDelta: '—',
+        score: 24.2,
+        scoreStr: '24.2',
+        change: 'Unchanged',
+        vsMedian: '+13.6',
+        indicators: 'Regional trade relations, regional investment ties (cumulative FDI), and economic diplomacy (FTAs, foreign assistance, economic statecraft).',
+        summary: 'Australia ranks 6th in Economic relationships (24.2, unchanged), showing stronger regional leverage than its economic size suggests—yet bilateral influence data highlights stark asymmetry, with China accounting for 31.8% of influence on Australia while smaller neighbours rely most on Australian trade.',
+        questions: [
+          'When Australia’s top economic influence partner (China, 31.8%) differs sharply from its principal security ally, how must Australian statesmen balance prudence, economic interest, and political independence without courting self-defeating retaliation?',
+          'Do asymmetric trade dependencies—where Australia depends heavily on major Asian markets while smaller states like Papua New Guinea and Timor-Leste rely heavily on Australia—create structural vulnerabilities that invite leverage and power politics?',
+          'How does Australia’s dense web of bilateral and regional free-trade agreements, investment flows, and development assistance foster mutual trust and raise the costs of geopolitical confrontation across Asia?',
+          'Even amid strategic rivalry, what monitoring rules, dispute-settlement mechanisms, and overlapping trade pacts help keep Australia and its Asian partners cooperating across supply chains despite the constant risk of defection?',
+          'Why does Australia enjoy disproportionate commercial leverage with immediate neighbours like Papua New Guinea and Timor-Leste yet feel like a price-taker with larger Asian economies—and how do ideas of “economic partnership” versus “aid generosity” shape how those ties are received?',
+          'How does calling trade and investment “economic statecraft” or “regional buying power” redefine ordinary cross-border commerce as a battlefield of state competition—and what cooperative, non-state economic ties fall out of view?',
+          'Looking at Australia’s top trade-reliant neighbours (Papua New Guinea at 30.3%, Timor-Leste at 5.8%), to what extent do Canberra’s trade, aid, and resource-investment ties reproduce unequal centre-periphery hierarchies across the Pacific and Southeast Asia?',
+          'How do multinational resource corporations, regional trade treaties, and bilateral capital flows concentrate profits for Australian and Asian elites while exposing workers and local communities to volatile commodity cycles?',
+          'Whose labour actually sustains Australia’s 6th-place economic relationships—from export logistics and international education to care-sector migration—and how do trade agreements distribute rewards and insecurities unequally by gender?',
+          'How do Australia’s regional export relationships—dominated by emissions-intensive minerals, gas, and agricultural supply chains—export ecological risk to climate-vulnerable Asian and Pacific partners while entangling prosperity in unsustainable extraction?'
+        ]
+      },
+      {
+        id: 'defence-networks',
+        num: 6,
+        title: 'Defence networks',
+        weight: '10%',
+        url: 'https://power.lowyinstitute.org/data/defence-networks/',
+        rank: '2nd',
+        rankDelta: '—',
+        score: 63.0,
+        scoreStr: '63.0',
+        change: 'Unchanged',
+        vsMedian: '+49.2',
+        indicators: 'Regional alliance network (treaty alliances, allied forces, joint training, combined operations, allied arms procurement), regional defence diplomacy, and global defence partnerships/arms transfers.',
+        summary: 'Australia ranks 2nd in Defence networks (63.0, unchanged)—by far its strongest measure (+49.2 above the regional median)—driving its 2nd-highest Power Yield (+8.3), even as US joint exercises and defence dialogues with key allies dipped in 2026.',
+        questions: [
+          'Since Australia’s regional punch relies disproportionately on 2nd-place defence networks (+49.2 above the median), where is the fine line between wise alliance management and losing sight of distinct, autonomous Australian national interests?',
+          'As the US–China power gap narrows to 5.3 points and US defence engagement with allies fluctuates, how reliable is an external-balancing strategy built on a single superpower alliance—and why are middle-power allies deepening defence ties with one another?',
+          'To what extent do Australia’s multilateral defence dialogues, joint training, and consultation pacts serve as transparent stability builders that deter miscalculation across the Indo-Pacific, rather than exclusionary blocs?',
+          'With Australia’s defence-network score dependent on institutionalised interoperability and arms-procurement ecosystems, what binding commitments prevent allied partners from free-riding or shifting priorities during crises elsewhere?',
+          'How do decades of shared military culture, “mateship” rhetoric, and democratic identity keep Australia anchored in US-led defence networks—and how do those same identities influence whether Asian neighbours see Canberra as a bridge or an outpost?',
+          'How does Lowy’s label “alliance force multiplier” normalise the presence of foreign forces and joint war-gaming as natural tools of “peace”—and which alternative definitions of regional safety are silenced as naïve?',
+          'When Australia positions itself as a key spoke in Anglosphere defence networks operating across Southeast Asia and the Pacific, what older patterns of external policing and patron–client relations does that evoke for Asian publics?',
+          'How do allied arms transfers, military-industrial integration, and base-hosting arrangements lock Australia’s public finances and strategic choices into the global capital interests of major Western defence conglomerates?',
+          'How does celebrating elite alliance summits, combined operations, and arms exports privilege hyper-masculine security rituals while sidelining the human security concerns of communities living near military bases and exercises across Asia?',
+          'As Australia expands regional defence logistics, interoperability, and humanitarian-disaster deployments across Asia, how do climate-driven crises strain alliance priorities—and does military networking displace investment in non-military climate resilience?'
+        ]
+      },
+      {
+        id: 'diplomatic-influence',
+        num: 7,
+        title: 'Diplomatic influence',
+        weight: '10%',
+        url: 'https://power.lowyinstitute.org/data/diplomatic-influence/',
+        rank: '6th',
+        rankDelta: '+1',
+        score: 64.6,
+        scoreStr: '64.6',
+        change: '−1.2',
+        vsMedian: '+26.8',
+        indicators: 'Diplomatic network (embassies and consulates), multilateral power (institutions and clubs), and foreign policy and strategic ambition (expert assessments).',
+        summary: 'Australia ranks 6th in Diplomatic influence (64.6, up one place despite falling 1.2 points)—its sharpest 2026 score drop—as experts praised Albanese’s visits securing fuel and fertiliser supplies after the Iran war, yet rated them less effective at advancing broader diplomatic interests in Asia.',
+        questions: [
+          'When Canberra’s score drops 1.2 points despite rising one spot to 6th, what does the tension between urgent supply-chain visits and broader strategic diplomacy reveal about the moral and practical trade-offs statesmen face in a turbulent Asia?',
+          'As superpower competition intensifies and even key US allies lose diplomatic influence points in 2026, how severely do great-power structural shifts limit how much independent diplomatic sway a middle power like Australia can realistically exercise?',
+          'Why does Australia invest so heavily in multilateral forums and diplomatic networks across Asia—and can coalition-building among like-minded states still defend international law when major powers disregard it?',
+          'How do Australia’s diplomatic networks and membership in overlapping regional institutions lower bargaining friction and build credible reputations for reliability, even when immediate bilateral agreements fall short?',
+          'What role do credibility, consistent messaging, and normative reputation play in experts’ assessments of Australian diplomacy—and why can perceptions of domestic inconsistency erode diplomatic influence faster than embassy closures?',
+          'How do expert surveys that judge “strategic ambition” and “diplomatic effectiveness” create a closed echo chamber of foreign-policy insiders—and what voices, grassroots relationships, and regional disagreements disappear from that score?',
+          'When Australian diplomats champion a “rules-based order” in Asia, why do some former colonies hear double standards shaped by Western privilege—and what would genuinely equal diplomatic listening look like?',
+          'Whose material interests does Australian diplomacy prioritising fuel, fertiliser, and open sea lanes ultimately protect during global crises—and how closely does foreign-policy ambition track the needs of dominant economic sectors?',
+          'How might Australia’s diplomatic standing in Asia look different if diplomatic effectiveness were evaluated through inclusive mediation, gender-responsive foreign policy, and community-level peacebuilding rather than leader-to-leader summits?',
+          'With climate shocks and energy-route disruptions increasingly dictating diplomatic agendas, why does traditional diplomatic prestige struggle to secure binding decarbonisation and ecological-adaptation commitments with Australia’s Asian neighbours?'
+        ]
+      },
+      {
+        id: 'cultural-influence',
+        num: 8,
+        title: 'Cultural influence',
+        weight: '10%',
+        url: 'https://power.lowyinstitute.org/data/cultural-influence/',
+        rank: '6th',
+        rankDelta: '−1',
+        score: 34.4,
+        scoreStr: '34.4',
+        change: '+1.1',
+        vsMedian: '+22.8',
+        indicators: 'Cultural projection (heritage, media, entertainment), information flows (universities, news outlets), and people exchanges (diasporas, tourism, migration destinations).',
+        summary: 'Australia ranks 6th in Cultural influence (34.4, up 1.1 points—its only 2026 score gain—yet down one place), driven by regional appeal across universities, media, tourism, diasporas, and heritage even as faster-rising Asian cultural powers gain ground.',
+        questions: [
+          'Even as Australia gained 1.1 points in Cultural influence while losing 1.2 in Diplomatic influence, how skeptical should policymakers be about whether cultural appeal translates into tangible leverage during hard security or economic crises?',
+          'Because Australia slipped one rank to 6th despite raising its own score, does cultural influence ultimately shadow shifts in material capability—rising as larger Asian states pour resources into media, higher education, and global prestige?',
+          'How do Australian universities, open media, and people-to-people links cultivate long-term democratic norms, mutual understanding, and cross-border trust across Asia in ways state diplomacy rarely achieves alone?',
+          'How do migration pathways, international-student visa policies, and tourism agreements operate as reciprocal institutional commitments whose sudden domestic tightening can destroy years of accumulated regional cooperation?',
+          'In what ways do Asian diasporas inside Australia and returning university alumni transform how both societies imagine each other—actively redefining Australia’s identity as part of Asia rather than an outsider looking in?',
+          'How does turning UNESCO sites, newspapers, and universities into a “cultural influence” score convert living, messy cultural exchange into a tool of state branding—and which dissenting or marginalised stories get scrubbed out?',
+          'To what extent does Australia’s regional appeal through English-language media and Western-modelled universities rest on older imperial cultural hierarchies—and how does foregrounding First Nations histories challenge that framing?',
+          'How does commercialising higher education, tourism, and media as export industries turn cultural exchange into a profit engine that relies on international-student fees and precarious migrant labour while calling it “soft power”?',
+          'Whose everyday experiences—from migrant students and care workers to women navigating cross-border mobility—remain invisible when “people exchanges” are measured strictly as aggregate visitor flows boosting national prestige?',
+          'Since long-haul tourism, international education travel, and marketed “natural heritage” underpin Australia’s cultural appeal, how do bushfires, reef degradation, and aviation emissions threaten the very ecological story Australia projects to Asia?'
+        ]
+      }
+    ];
+
+    // Two-level explorer state (NO intermediate sub-topic level)
+    let mmState = {
+      measureId: null,     // null = View 1 (All 8 Measures Grid), string = View 2 (10 Questions)
+      revealLenses: false, // Hidden by default!
+      discussed: {}        // { [measureId]: Set<number> }
+    };
+
+    let mmResizeObserver = null;
+    let toastTimer = null;
+
+    function showCopyToast() {
+      const toast = $('copyToast');
+      if (!toast) return;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2200);
+    }
+
+    function drawMindMapConnectors() {
+      const svg = $('mmConnectorSvg');
+      const wrap = $('mmTreeWrap');
+      const anchor = $('mmAnchorCard');
+      if (!svg || !wrap || !anchor) return;
+      if (window.innerWidth < 900) {
+        svg.innerHTML = '';
+        return;
+      }
+
+      const wrapRect = wrap.getBoundingClientRect();
+      if (wrapRect.width === 0 || wrapRect.height === 0) return;
+
+      svg.setAttribute('viewBox', `0 0 ${wrapRect.width} ${wrapRect.height}`);
+      svg.setAttribute('width', String(wrapRect.width));
+      svg.setAttribute('height', String(wrapRect.height));
+
+      const anchorRect = anchor.getBoundingClientRect();
+      const spineX = wrapRect.width / 2;
+      const startY = anchorRect.bottom - wrapRect.top;
+
+      const cards = wrap.querySelectorAll('.mm-question-card');
+      if (!cards.length) return;
+
+      let maxTargetY = startY + 20;
+      const paths = [];
+
+      cards.forEach((card, idx) => {
+        const r = card.getBoundingClientRect();
+        const isLeft = idx % 2 === 0;
+        const targetY = (r.top + r.height / 2) - wrapRect.top;
+        const targetX = isLeft ? (r.right - wrapRect.top * 0 - wrapRect.left) : (r.left - wrapRect.left);
+        if (targetY > maxTargetY) maxTargetY = targetY;
+
+        const ctrlOffset = Math.min(28, Math.abs(targetX - spineX) * 0.65);
+        const startBranchY = Math.max(startY + 12, targetY - 18);
+        const cx1 = spineX;
+        const cy1 = targetY;
+        const cx2 = isLeft ? spineX - ctrlOffset : spineX + ctrlOffset;
+        const cy2 = targetY;
+        paths.push(`<path d="M ${spineX} ${startBranchY} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${targetX} ${targetY}" />`);
+        paths.push(`<circle cx="${targetX}" cy="${targetY}" r="3" fill="currentColor" />`);
+      });
+
+      const spine = `<line x1="${spineX}" y1="${startY}" x2="${spineX}" y2="${maxTargetY}" />`;
+      svg.innerHTML = spine + paths.join('');
+    }
+
+    function changePillClass(changeStr) {
+      if (changeStr.startsWith('+')) {
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800/50';
+      }
+      if (changeStr.startsWith('−')) {
+        return 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800/50';
+      }
+      return 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+    }
+
+    function renderMindMap() {
+      const container = $('s3');
+      const selectedIdx = mmState.measureId
+        ? AU_MEASURES.findIndex(m => m.id === mmState.measureId)
+        : -1;
+      const selectedMeasure = selectedIdx >= 0 ? AU_MEASURES[selectedIdx] : null;
+
+      // Top Section: Editorial Intro + Australia at a Glance (2026) KPI Strip + Bilateral Callout Row
+      const topSectionHtml = `
+        <div class="space-y-4">
+          <div class="space-y-1.5">
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Australia &amp; Asia: Interrogating the 2026 Index</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
+              Use Australia’s 2026 Lowy Institute Asia Power Index profile to interrogate its relationship with and place in Asia. Select any of the eight measures below to examine ten critical questions—each implicitly framed from a distinct International Relations theoretical perspective.
+            </p>
+          </div>
+
+          <!-- Compact 5-Card KPI Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1e293b] p-3.5 shadow-sm">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Comprehensive Power</div>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span class="text-xl font-bold text-slate-900 dark:text-white">6th</span>
+                <span class="text-xs font-medium text-slate-600 dark:text-slate-300">31.7</span>
+                <span class="text-[11px] font-semibold text-amber-700 dark:text-amber-400">(−0.1)</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">2026 regional rank</p>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1e293b] p-3.5 shadow-sm">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Power Yield</div>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span class="text-xl font-bold text-emerald-600 dark:text-emerald-400">+8.3</span>
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">2nd highest</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Behind Japan (+10.9)</p>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1e293b] p-3.5 shadow-sm">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Strongest Measure</div>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span class="text-lg font-bold text-brand-700 dark:text-blue-400">2nd</span>
+                <span class="text-xs font-medium text-slate-600 dark:text-slate-300">63.0</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate" title="Defence networks (+49.2 vs median)">Defence networks (+49.2)</p>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1e293b] p-3.5 shadow-sm">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Weakest Measure</div>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span class="text-lg font-bold text-amber-700 dark:text-amber-400">9th</span>
+                <span class="text-xs font-medium text-slate-600 dark:text-slate-300">9.9</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate" title="Future resources (+3.4 vs median)">Future resources (+3.4)</p>
+            </div>
+
+            <div class="col-span-2 lg:col-span-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1e293b] p-3.5 shadow-sm">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Top Bilateral Influence</div>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span class="text-sm font-bold text-slate-900 dark:text-white">China 31.8%</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">vs. US 9.3%, Japan 8.6%</p>
+            </div>
+          </div>
+
+          <!-- Compact Horizontal Data Callout Row -->
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-[#1e293b]/80 px-4 py-3.5 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed">
+            <div>
+              <div class="font-semibold text-slate-900 dark:text-white mb-0.5">Countries with most bilateral influence on Australia (2026)</div>
+              <p class="text-slate-600 dark:text-slate-300">China 31.8% &middot; United States 9.3% &middot; Japan 8.6% &middot; European Union 8.3% &middot; South Korea 6.3%</p>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <div class="font-semibold text-slate-900 dark:text-white mb-0.5">Regional partners most trade-reliant on Australia (2025)</div>
+                <p class="text-slate-600 dark:text-slate-300">Papua New Guinea 30.3% &middot; Brunei 17.2% &middot; New Zealand 11.7% &middot; Timor-Leste 5.8% &middot; Laos 4.5%</p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0 pt-1 sm:pt-0">
+                <a href="https://power.lowyinstitute.org/countries/australia/" target="_blank" rel="noopener noreferrer" class="font-semibold text-brand-700 dark:text-blue-400 hover:underline whitespace-nowrap">Australia profile &rarr;</a>
+                <a href="https://power.lowyinstitute.org/power-yield/" target="_blank" rel="noopener noreferrer" class="font-semibold text-brand-700 dark:text-blue-400 hover:underline whitespace-nowrap">Power Yield &rarr;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      let viewHtml = '';
+
+      if (!selectedMeasure) {
+        // VIEW 1: ALL 8 MEASURES GRID (Sequential 1–8)
+        viewHtml = `
+          <div class="space-y-4">
+            <h3 class="font-serif text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Select a measure to interrogate Australia’s place in Asia</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${AU_MEASURES.map(m => {
+                const rankTrend = m.rankDelta === '+1'
+                  ? '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">(+1)</span>'
+                  : m.rankDelta === '−1'
+                    ? '<span class="text-amber-700 dark:text-amber-400 font-semibold">(−1)</span>'
+                    : '';
+                return `
+                  <button type="button" data-measure-id="${m.id}"
+                    class="mm-measure-card group text-left rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1e293b] hover:border-brand-600 dark:hover:border-blue-500 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4 focus:outline-none focus:ring-2 focus:ring-brand-600">
+                    <div class="space-y-3">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 group-hover:bg-brand-100 dark:group-hover:bg-blue-900/50 group-hover:text-brand-800 dark:group-hover:text-blue-300 transition-colors">${m.num}</span>
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 dark:bg-blue-900/40 text-brand-800 dark:text-blue-300 border border-brand-100 dark:border-blue-800/50">${m.weight}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${changePillClass(m.change)}">${m.change}</span>
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">${m.vsMedian} vs median</span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <h4 class="font-serif text-xl font-bold text-slate-900 dark:text-white leading-snug group-hover:text-brand-800 dark:group-hover:text-blue-300 transition-colors">${m.title}</h4>
+                        <div class="mt-1 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
+                          <span>Rank <strong class="text-slate-900 dark:text-white">${m.rank}</strong> ${rankTrend}</span>
+                          <span>Score <strong class="text-brand-700 dark:text-blue-400">${m.scoreStr}</strong> / 100</span>
+                        </div>
+                        <div class="mt-1.5 w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+                          <div class="h-full rounded-full bg-brand-700 dark:bg-blue-500 transition-all duration-300" style="width: ${m.score}%"></div>
+                        </div>
+                      </div>
+
+                      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${m.summary}</p>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between">
+                      <span class="text-xs font-semibold text-brand-700 dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">Explore 10 theoretical questions &rarr;</span>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        // VIEW 2: DIRECT 10 IR THEORY-BASED QUESTIONS MIND MAP
+        const prevMeasure = selectedIdx > 0 ? AU_MEASURES[selectedIdx - 1] : null;
+        const nextMeasure = selectedIdx < AU_MEASURES.length - 1 ? AU_MEASURES[selectedIdx + 1] : null;
+        const discussedSet = mmState.discussed[selectedMeasure.id] || new Set();
+        const rankTrend = selectedMeasure.rankDelta === '+1'
+          ? ' (+1)'
+          : selectedMeasure.rankDelta === '−1'
+            ? ' (−1)'
+            : '';
+
+        viewHtml = `
+          <!-- Sticky Toolbar -->
+          <div id="mmToolbar" class="sticky top-2 z-30 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-[#1e293b]/95 backdrop-blur-md shadow-sm px-4 py-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <nav class="flex flex-wrap items-center gap-1.5 text-sm" aria-label="Explorer breadcrumb">
+                <button type="button" id="mmBackRootBtn"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors">
+                  &larr; All 8 measures
+                </button>
+                <span class="text-slate-400" aria-hidden="true">&rsaquo;</span>
+                <span class="px-2 py-1 rounded-md text-xs sm:text-sm font-semibold text-brand-800 dark:text-blue-300 bg-brand-50 dark:bg-blue-900/30">
+                  ${selectedMeasure.num}. ${selectedMeasure.title}
+                </span>
+              </nav>
+
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="mmPrevBtn" ${prevMeasure ? '' : 'disabled'}
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                  &lsaquo; Previous
+                </button>
+                <button type="button" id="mmNextBtn" ${nextMeasure ? '' : 'disabled'}
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                  Next &rsaquo;
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-700/70">
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" id="mmRevealBtn" aria-pressed="${mmState.revealLenses}"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${mmState.revealLenses ? 'bg-brand-800 text-white border-brand-800 dark:bg-blue-600 dark:border-blue-600' : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700'}">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                  </svg>
+                  ${mmState.revealLenses ? 'Hide theoretical lenses' : 'Reveal theoretical lenses'}
+                </button>
+                <span class="text-xs text-slate-500 dark:text-slate-400">
+                  ${discussedSet.size} / 10 marked discussed
+                </span>
+              </div>
+
+              <button type="button" id="mmCopyBtn"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+                Copy all 10 questions
+              </button>
+            </div>
+          </div>
+
+          <!-- Two-Level Mind Map Container with Dynamic SVG Connectors -->
+          <div id="mmTreeWrap" class="relative rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1e293b] shadow-sm p-5 sm:p-7 space-y-8 overflow-hidden">
+            <!-- Dynamic SVG Branching Spine (Desktop >= 900px) -->
+            <svg id="mmConnectorSvg" class="pointer-events-none hidden lg:block absolute inset-0 text-slate-300 dark:text-slate-600" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"></svg>
+
+            <!-- Central Anchor Card -->
+            <div id="mmAnchorCard" class="relative z-10 max-w-3xl mx-auto rounded-2xl border-2 border-brand-700 dark:border-blue-500 bg-brand-50/80 dark:bg-blue-950/50 p-5 sm:p-6 shadow-sm space-y-3 text-center">
+              <div class="inline-flex items-center flex-wrap justify-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-100 dark:bg-blue-900/60 text-brand-800 dark:text-blue-200">
+                  Measure ${selectedMeasure.num} &middot; Weight ${selectedMeasure.weight}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${changePillClass(selectedMeasure.change)}">
+                  ${selectedMeasure.change}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600">
+                  ${selectedMeasure.vsMedian} vs regional median
+                </span>
+              </div>
+
+              <h3 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                ${selectedMeasure.title}
+              </h3>
+
+              <div class="flex items-center justify-center gap-4 text-sm font-semibold text-slate-800 dark:text-slate-100">
+                <span>Australia Rank: <strong class="text-brand-800 dark:text-blue-300">${selectedMeasure.rank}${rankTrend}</strong></span>
+                <span class="text-slate-300 dark:text-slate-600">|</span>
+                <span>Score: <strong class="text-brand-800 dark:text-blue-300">${selectedMeasure.scoreStr}</strong> / 100</span>
+              </div>
+
+              <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed max-w-2xl mx-auto">
+                ${selectedMeasure.summary}
+              </p>
+
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto">
+                <strong>Key indicators:</strong> ${selectedMeasure.indicators}
+              </p>
+
+              <div class="pt-1">
+                <a href="${selectedMeasure.url}" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 dark:text-blue-400 hover:underline">
+                  Explore measure data &rarr;
+                </a>
+              </div>
+            </div>
+
+            <!-- 10 Question Nodes (Balanced 2 Columns: 5 Left, 5 Right) -->
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-x-14 lg:gap-y-5">
+              ${selectedMeasure.questions.map((qText, idx) => {
+                const theory = IR_THEORIES[idx];
+                const isDiscussed = discussedSet.has(idx);
+                return `
+                  <article data-q-idx="${idx}" tabindex="0" role="button" aria-pressed="${isDiscussed}"
+                    class="mm-question-card group rounded-xl border ${isDiscussed ? 'border-emerald-500 dark:border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/70 hover:border-brand-500 dark:hover:border-blue-400'} p-4 sm:p-5 flex flex-col gap-3 shadow-sm transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-600">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Question ${idx + 1}</span>
+                        ${mmState.revealLenses ? `
+                          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${theory.badge}">
+                            ${theory.name}
+                          </span>
+                        ` : ''}
+                      </div>
+                      <span class="inline-flex items-center gap-1 text-[11px] font-semibold ${isDiscussed ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300'}">
+                        ${isDiscussed ? '✓ Discussed' : 'Mark discussed'}
+                      </span>
+                    </div>
+
+                    <p class="text-sm text-slate-800 dark:text-slate-100 leading-relaxed flex-1">
+                      ${qText}
+                    </p>
+
+                    ${mmState.revealLenses ? `
+                      <div class="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/70 text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+                        <strong class="text-slate-700 dark:text-slate-300">Core analytical focus:</strong> ${theory.focus}
+                      </div>
+                    ` : ''}
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = topSectionHtml + viewHtml;
+
+      // Bind View 1 Measure Cards
+      container.querySelectorAll('.mm-measure-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          mmState.measureId = btn.dataset.measureId;
+          renderMindMap();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // Bind View 2 Toolbar Controls
+      const backBtn = $('mmBackRootBtn');
+      if (backBtn) {
+        backBtn.addEventListener('click', () => {
+          mmState.measureId = null;
+          renderMindMap();
+        });
+      }
+
+      const prevBtn = $('mmPrevBtn');
+      if (prevBtn && selectedIdx > 0) {
+        prevBtn.addEventListener('click', () => {
+          mmState.measureId = AU_MEASURES[selectedIdx - 1].id;
+          renderMindMap();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      const nextBtn = $('mmNextBtn');
+      if (nextBtn && selectedIdx >= 0 && selectedIdx < AU_MEASURES.length - 1) {
+        nextBtn.addEventListener('click', () => {
+          mmState.measureId = AU_MEASURES[selectedIdx + 1].id;
+          renderMindMap();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      const revealBtn = $('mmRevealBtn');
+      if (revealBtn) {
+        revealBtn.addEventListener('click', () => {
+          mmState.revealLenses = !mmState.revealLenses;
+          renderMindMap();
+        });
+      }
+
+      const copyBtn = $('mmCopyBtn');
+      if (copyBtn && selectedMeasure) {
+        copyBtn.addEventListener('click', () => {
+          const textLines = [
+            `${selectedMeasure.num}. ${selectedMeasure.title} — Australia 2026: Rank ${selectedMeasure.rank}, Score ${selectedMeasure.scoreStr} (${selectedMeasure.change}, ${selectedMeasure.vsMedian} vs median)`,
+            '',
+            ...selectedMeasure.questions.map((q, i) =>
+              mmState.revealLenses
+                ? `${i + 1}. [${IR_THEORIES[i].name}] ${q}`
+                : `${i + 1}. ${q}`
+            )
+          ];
+          const text = textLines.join('\n');
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showCopyToast();
+          } catch (_) {}
+          document.body.removeChild(ta);
+        });
+      }
+
+      // Bind click/keyboard to toggle "Discussed" state on individual question cards
+      container.querySelectorAll('.mm-question-card').forEach(card => {
+        const toggleDiscussed = () => {
+          const idx = Number(card.dataset.qIdx);
+          if (!mmState.discussed[selectedMeasure.id]) {
+            mmState.discussed[selectedMeasure.id] = new Set();
+          }
+          const set = mmState.discussed[selectedMeasure.id];
+          if (set.has(idx)) set.delete(idx);
+          else set.add(idx);
+          renderMindMap();
+        };
+        card.addEventListener('click', toggleDiscussed);
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleDiscussed();
+          }
+        });
+      });
+
+      // Draw dynamic SVG branching connectors on desktop and observe resizes
+      if (selectedMeasure) {
+        requestAnimationFrame(drawMindMapConnectors);
+        if (mmResizeObserver) mmResizeObserver.disconnect();
+        if (window.ResizeObserver) {
+          const wrap = $('mmTreeWrap');
+          if (wrap) {
+            mmResizeObserver = new ResizeObserver(() => requestAnimationFrame(drawMindMapConnectors));
+            mmResizeObserver.observe(wrap);
+          }
+        }
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (!$('s3').hidden && mmState.measureId) {
+        requestAnimationFrame(drawMindMapConnectors);
+      }
+    });
+
+    // ---------------------------------------------------------
+    // Tab Switching & Active Styling
+    // ---------------------------------------------------------
+    function styleTabs(activeTab) {
+      const activeClasses = ['bg-white', 'dark:bg-slate-900', 'text-slate-900', 'dark:text-white', 'shadow-sm'];
+      const inactiveClasses = ['text-slate-600', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white'];
+
+      const tabs = { 1: $('t1'), 2: $('t2'), 3: $('t3') };
+      Object.entries(tabs).forEach(([key, el]) => {
+        el.classList.remove(...activeClasses, ...inactiveClasses);
+        if (Number(key) === activeTab) {
+          el.classList.add(...activeClasses);
+        } else {
+          el.classList.add(...inactiveClasses);
+        }
+      });
+    }
+
+    function show(tab) {
+      // Backwards-compatible with boolean calls show(false)/show(true)
+      const activeTab = typeof tab === 'boolean' ? (tab ? 2 : 1) : tab;
+      if (activeTab === 2) compare();
+      if (activeTab === 3) renderMindMap();
+
+      $('s1').hidden = activeTab !== 1;
+      $('s2').hidden = activeTab !== 2;
+      $('s3').hidden = activeTab !== 3;
+
+      $('t1').setAttribute('aria-pressed', String(activeTab === 1));
+      $('t2').setAttribute('aria-pressed', String(activeTab === 2));
+      $('t3').setAttribute('aria-pressed', String(activeTab === 3));
+
+      styleTabs(activeTab);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    $('t1').addEventListener('click', () => show(1));
+    $('t2').addEventListener('click', () => show(2));
+    $('t3').addEventListener('click', () => show(3));
+    $('compareCta').addEventListener('click', () => show(2));
+
+    // ---------------------------------------------------------
+    // Step 1: Pool, Ranking, Drag & Drop, Search, Reset, Theme
+    // ---------------------------------------------------------
+    function populatePool() {
+      pool.innerHTML = '';
+      rank.innerHTML = '';
+      for (const name of [...L].sort()) {
+        const li = document.createElement('li');
+        li.className = 'power-item flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/80 px-2.5 py-2 transition-shadow hover:border-slate-300 dark:hover:border-slate-600';
+        li.dataset.name = name;
+        li.innerHTML = `
+          <span class="rank-badge shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-bold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200"></span>
+          <span class="drag-item flex-1 text-sm font-medium text-slate-800 dark:text-slate-100 py-0.5 truncate" title="Drag to reorder">${name}</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" class="btn-add px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-800 dark:bg-blue-600 text-white hover:bg-brand-900 dark:hover:bg-blue-500 transition-colors" aria-label="Add to ranking: ${name}">Add</button>
+            <button type="button" class="btn-up p-1 rounded-md text-xs font-semibold border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" aria-label="Move up: ${name}">↑</button>
+            <button type="button" class="btn-down p-1 rounded-md text-xs font-semibold border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" aria-label="Move down: ${name}">↓</button>
+            <button type="button" class="btn-back p-1 rounded-md text-xs font-semibold border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors" aria-label="Remove: ${name}">✕</button>
+          </div>
+        `;
+        pool.appendChild(li);
+      }
+      applyFilter();
+      update();
+    }
+
+    function applyFilter() {
+      const q = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+      pool.querySelectorAll('li.power-item').forEach(li => {
+        const match = !q || li.dataset.name.toLowerCase().includes(q);
+        li.style.display = match ? '' : 'none';
+        if (match) visibleCount++;
+      });
+      const poolTotal = pool.children.length;
+      $('poolEmptyMsg').classList.toggle('hidden', poolTotal !== 0);
+      $('searchEmptyMsg').classList.toggle('hidden', poolTotal === 0 || visibleCount > 0);
+    }
+
+    function update() {
+      const n = rank.children.length;
+      const pct = Math.round((n / L.length) * 100);
+      $('count').textContent = n === L.length ? 'All 27 ranked. You can now compare.' : `${n} of 27 ranked`;
+      $('percentText').textContent = `${pct}%`;
+      $('progressBar').style.width = `${pct}%`;
+      $('poolCount').textContent = String(pool.children.length);
+      $('rankCount').textContent = String(n);
+      $('rankEmptyMsg').classList.toggle('hidden', n > 0);
+      $('t2').disabled = n < L.length;
+      $('compareCta').disabled = n < L.length;
+      $('resetBtn').disabled = n === 0;
+      const lockIcon = $('lockIcon');
+      if (lockIcon) lockIcon.classList.toggle('hidden', n === L.length);
+      applyFilter();
+    }
+
+    searchInput.addEventListener('input', applyFilter);
+
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('li.power-item button');
+      if (!btn) return;
+      const li = btn.closest('li.power-item');
+      if (btn.classList.contains('btn-add')) {
+        rank.appendChild(li);
+      } else if (btn.classList.contains('btn-back')) {
+        pool.appendChild(li);
+      } else if (btn.classList.contains('btn-up') && li.previousElementSibling) {
+        li.previousElementSibling.before(li);
+      } else if (btn.classList.contains('btn-down') && li.nextElementSibling) {
+        li.nextElementSibling.after(li);
+      }
+      if (btn.offsetParent) btn.focus();
+      update();
+    });
+
+    document.addEventListener('pointerdown', e => {
+      if (e.target.matches('li.power-item .drag-item') && e.button === 0) {
+        drag = e.target.closest('li.power-item');
+        drag.classList.add('dragging');
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener('pointermove', e => {
+      if (!drag) return;
+      if (e.clientY < 60) window.scrollBy(0, -15);
+      if (e.clientY > window.innerHeight - 60) window.scrollBy(0, 15);
+      const t = document.elementFromPoint(e.clientX, e.clientY);
+      if (!t) return;
+      const li = t.closest('li.power-item');
+      const list = t.closest('#pool, #rank');
+      if (!list || li === drag) return;
+      if (li && li.parentNode === list) {
+        const r = li.getBoundingClientRect();
+        if (e.clientY < r.top + r.height / 2) li.before(drag);
+        else li.after(drag);
+      } else if (drag.parentNode !== list) {
+        list.appendChild(drag);
+      }
+      update();
+    });
+
+    for (const ev of ['pointerup', 'pointercancel']) {
+      document.addEventListener(ev, () => {
+        if (drag) {
+          drag.classList.remove('dragging');
+          drag = null;
+          update();
+        }
+      });
+    }
+
+    // Theme toggle
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      $('iconSun').classList.toggle('hidden', !dark);
+      $('iconMoon').classList.toggle('hidden', dark);
+    }
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(prefersDark);
+    $('themeToggle').addEventListener('click', () => {
+      applyTheme(!document.documentElement.classList.contains('dark'));
+    });
+
+    // Guidance collapsible card
+    $('guidanceToggle').addEventListener('click', () => {
+      const body = $('guidanceBody');
+      const chevron = $('guidanceChevron');
+      const expanded = $('guidanceToggle').getAttribute('aria-expanded') === 'true';
+      $('guidanceToggle').setAttribute('aria-expanded', String(!expanded));
+      body.classList.toggle('hidden', expanded);
+      chevron.classList.toggle('rotate-180', !expanded);
+    });
+
+    // Reset modal
+    const resetModal = $('resetModal');
+    function setResetModal(open) {
+      resetModal.classList.toggle('hidden', !open);
+      resetModal.classList.toggle('flex', open);
+    }
+    $('resetBtn').addEventListener('click', () => setResetModal(true));
+    $('cancelResetBtn').addEventListener('click', () => setResetModal(false));
+    resetModal.addEventListener('click', e => {
+      if (e.target === resetModal) setResetModal(false);
+    });
+    $('confirmResetBtn').addEventListener('click', () => {
+      searchInput.value = '';
+      populatePool();
+      setResetModal(false);
+    });
+
+    // ---------------------------------------------------------
+    // Step 2: Compare with Lowy
+    // ---------------------------------------------------------
+    function compare() {
+      const mine = [...rank.children].map(li => li.dataset.name);
+      let exact = 0;
+      let near = 0;
+      let total = 0;
+
+      const rows = L.map((name, i) => {
+        const y = mine.indexOf(name);
+        const diff = y - i;
+        total += Math.abs(diff);
+        if (diff === 0) exact++;
+        if (Math.abs(diff) <= 2) near++;
+
+        let badge;
+        if (diff === 0) {
+          badge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800/50">Match</span>`;
+        } else if (diff < 0) {
+          badge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-800/50">${Math.abs(diff)} higher</span>`;
+        } else {
+          badge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800/50">${Math.abs(diff)} lower</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
+            <td class="px-4 py-2.5 text-sm font-semibold text-slate-500 dark:text-slate-400">${i + 1}</td>
+            <td class="px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100">${name}</td>
+            <td class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200">${y + 1}</td>
+            <td class="px-4 py-2.5 text-sm">${badge}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const avg = (total / L.length).toFixed(1);
+
+      const measuresHtml = AU_MEASURES.map(m => `
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1e293b] p-4 shadow-sm flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200">${m.num}</span>
+                <h4 class="font-serif text-lg font-bold text-slate-900 dark:text-white leading-snug">${m.title}</h4>
+              </div>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 dark:bg-blue-900/40 text-brand-800 dark:text-blue-300 border border-brand-100 dark:border-blue-800/50">${m.weight}</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${m.indicators}</p>
+          </div>
+          <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-brand-700 dark:text-blue-400 hover:underline">Explore measure data &rarr;</a>
+        </div>
+      `).join('');
+
+      $('s2').innerHTML = `
+        <div class="space-y-1.5">
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Your ranking and Lowy’s</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300">Compare your judgement with the Lowy Institute’s 2026 comprehensive power ranking across all 27 states and territories.</p>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1e293b] p-4 shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Exact Matches</div>
+            <div class="mt-1 text-3xl font-bold text-emerald-600 dark:text-emerald-400">${exact}</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Placed in the exact Lowy position</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1e293b] p-4 shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Within Two Places</div>
+            <div class="mt-1 text-3xl font-bold text-brand-700 dark:text-blue-400">${near}</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Close alignment (±2 ranks)</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1e293b] p-4 shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Average Difference</div>
+            <div class="mt-1 text-3xl font-bold text-slate-900 dark:text-white">${avg}</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Places apart on average</p>
+          </div>
+        </div>
+
+        <!-- Comparative Ranking Table -->
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1e293b] shadow-sm overflow-hidden">
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
+                <tr>
+                  <th class="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Lowy rank</th>
+                  <th class="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">State or territory</th>
+                  <th class="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Your rank</th>
+                  <th class="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">You placed it</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-700/70">
+                ${rows}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Questions for Reflection -->
+        <div class="rounded-xl border border-brand-200 dark:border-blue-900/60 bg-brand-50/70 dark:bg-blue-950/30 p-5 space-y-2">
+          <h3 class="font-serif text-lg font-bold text-brand-900 dark:text-blue-200">Questions for reflection</h3>
+          <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+            A difference is not necessarily a mistake. Where do you disagree most with Lowy’s ranking, and why? Which of the eight measures below carried the most weight in your own judgement, and what important aspects of power might a single numerical index leave out?
+          </p>
+        </div>
+
+        <!-- How Lowy Measures Power: The 8 Measures -->
+        <div class="space-y-4">
+          <div>
+            <h3 class="font-serif text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">How Lowy measures power: The 8 measures</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">The Lowy Institute Asia Power Index combines eight weighted measures to calculate comprehensive power.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${measuresHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // Initialize
+    styleTabs(1);
+    populatePool();
+  </script>
+</body>
+</html>
